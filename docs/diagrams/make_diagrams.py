@@ -1,9 +1,8 @@
-﻿"""生成实验二设计图（用例图、类图、时序图）。
+﻿"""生成实验二初始版设计图（用例图、类图、时序图）。
 
-运行：python docs/diagrams/make_diagrams.py --version v1
+运行：python docs/diagrams/make_diagrams.py
 输出：docs/diagrams/*.png
 """
-import argparse
 from pathlib import Path
 
 import matplotlib
@@ -184,10 +183,9 @@ def build_class_domain():
     plt.close(fig)
 
 
-def build_class_patterns(version="v1"):
+def build_class_patterns():
     fig, ax = _canvas(14, 10.4)
-    suffix = "（初始版 baseline-v1）" if version == "v1" else "（变更版 change-v2）"
-    ax.text(70, 100, "服务与设计模式类图" + suffix, fontsize=14, ha="center", fontweight="bold", color=INK)
+    ax.text(70, 100, "服务与设计模式类图（初始版 baseline-v1）", fontsize=14, ha="center", fontweight="bold", color=INK)
 
     _class_box(ax, 22, 88, 34, "ActivityService", methods=["+ create/update/delete", "+ list/categories"], accent=ACCENT["service"])
     registration_service = _class_box(ax, 68, 88, 46, "RegistrationService", methods=["+ submit()", "+ cancel()", "+ approve() / reject()"], accent=ACCENT["service"])
@@ -218,21 +216,9 @@ def build_class_patterns(version="v1"):
     for _name, x in event_classes:
         _edge(ax, (x, 9.5), (72, event["bottom"]), head="-|>", hollow=True, color=ACCENT["event"], lw=0.8)
 
-    if version == "v2":
-        waitlist = _class_box(ax, 78, 40, 30, "WaitlistRegistrationPolicy", stereotype="新增",
-                              methods=["+ decide()"], accent="#be123c")
-        promotion = _class_box(ax, 112, 40, 40, "WaitlistPromotionObserver", stereotype="新增",
-                               methods=["+ handle(event)"], accent="#be123c")
-        _edge(ax, (waitlist["cx"], waitlist["top"]), (policy["right"] - 1, policy["bottom"] + 1),
-              head="-|>", hollow=True, color="#be123c", label="继承 Review", fs=6.2)
-        _edge(ax, (promotion["cx"], promotion["top"]), (event["right"], event["cy"] + 8),
-              dashed=True, color="#be123c", label="handle(Cancelled)", fs=6.2)
-        _edge(ax, (promotion["cx"], promotion["bottom"]), (event["right"] + 4, event["cy"] + 8),
-              dashed=True, color="#be123c", fs=6.2)
-
     ax.text(70, 1.2, "说明：策略模式使报名规则可替换；观察者模式将「报名事件」与「站内通知写入」解耦。",
             fontsize=7.2, color=MUTED, ha="center")
-    fig.savefig(OUT_DIR / f"class_patterns_{version}.png", dpi=200)
+    fig.savefig(OUT_DIR / "class_patterns_v1.png", dpi=200)
     plt.close(fig)
 
 
@@ -330,23 +316,14 @@ def build_sequences_v1():
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--version", default="v1", choices=["v1", "v2"])
-    args = parser.parse_args()
-
-    if args.version == "v1":
-        build_use_case()
-        build_class_domain()
-        build_class_patterns("v1")
-        build_sequences_v1()
-    else:
-        build_use_case()
-        build_class_domain()
-        build_class_patterns("v2")
-        build_sequences_v1()
+    build_use_case()
+    build_class_domain()
+    build_class_patterns()
+    build_sequences_v1()
     print("diagrams written to", OUT_DIR)
 
 
 if __name__ == "__main__":
     main()
+
 
