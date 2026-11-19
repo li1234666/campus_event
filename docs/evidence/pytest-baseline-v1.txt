@@ -1,0 +1,39 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.9, pytest-8.4.2, pluggy-1.5.0 -- C:\Users\ASUS\anaconda3\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\ASUS\Documents\�½��ļ���\campus_event
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.10.0
+collecting ... collected 28 items
+
+tests/test_acceptance.py::test_C1_admin_creates_direct_activity PASSED   [  3%]
+tests/test_acceptance.py::test_C2_student_registers_direct_activity_auto_approved PASSED [  7%]
+tests/test_acceptance.py::test_C3_duplicate_registration_rejected PASSED [ 10%]
+tests/test_acceptance.py::test_C4_capacity_limit_on_direct_registration PASSED [ 14%]
+tests/test_acceptance.py::test_C5_review_activity_registration_pending PASSED [ 17%]
+tests/test_acceptance.py::test_C6_admin_approves_pending_registration PASSED [ 21%]
+tests/test_acceptance.py::test_C7_admin_rejects_pending_registration PASSED [ 25%]
+tests/test_acceptance.py::test_C8_approve_fails_when_capacity_full PASSED [ 28%]
+tests/test_acceptance.py::test_C9_cancel_pending_and_approved_registration PASSED [ 32%]
+tests/test_acceptance.py::test_C10_data_persists_after_restart PASSED    [ 35%]
+tests/test_activity.py::test_create_activity_requires_title PASSED       [ 39%]
+tests/test_activity.py::test_create_activity_rejects_invalid_capacity PASSED [ 42%]
+tests/test_activity.py::test_create_activity_rejects_past_start_time PASSED [ 46%]
+tests/test_activity.py::test_edit_activity_persists PASSED               [ 50%]
+tests/test_activity.py::test_delete_activity_is_soft_delete PASSED       [ 53%]
+tests/test_activity.py::test_unknown_activity_returns_404 PASSED         [ 57%]
+tests/test_events.py::test_notification_is_deduplicated_by_event_key PASSED [ 60%]
+tests/test_events.py::test_event_handler_failure_is_recorded PASSED      [ 64%]
+tests/test_pages.py::test_anonymous_is_redirected_to_login PASSED        [ 67%]
+tests/test_pages.py::test_student_cannot_access_admin_pages PASSED       [ 71%]
+tests/test_pages.py::test_student_pages_render PASSED                    [ 75%]
+tests/test_pages.py::test_admin_dashboard_and_create_page PASSED         [ 78%]
+tests/test_pages.py::test_admin_cannot_view_student_notifications PASSED [ 82%]
+tests/test_policy.py::test_direct_policy_approves_when_capacity_available PASSED [ 85%]
+tests/test_policy.py::test_direct_policy_rejects_when_full PASSED        [ 89%]
+tests/test_policy.py::test_review_policy_always_pends_even_when_full PASSED [ 92%]
+tests/test_policy.py::test_unknown_policy_raises_domain_error PASSED     [ 96%]
+tests/test_policy.py::test_policy_status_constraints PASSED              [100%]
+
+============================= 28 passed in 23.80s =============================
