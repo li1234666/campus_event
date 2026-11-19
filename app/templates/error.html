@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<section class="panel empty-state">
+  <h1>{{ code }} · {{ message }}</h1>
+  <p class="muted">你可以返回活动列表继续浏览。</p>
+  <a class="btn primary" href="{{ url_for('activities.list_activities') }}">返回活动列表</a>
+</section>
+{% endblock %}

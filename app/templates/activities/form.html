@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑活动' if activity else '发布活动' }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb">
+  <a href="{{ url_for('activities.list_activities') }}">活动列表</a>
+  / {% if activity %}<a href="{{ url_for('activities.detail', activity_id=activity.id) }}">{{ activity.title }}</a> / 编辑{% else %}发布活动{% endif %}
+</nav>
+
+<section class="panel narrow">
+  <h1>{{ '编辑活动' if activity else '发布活动' }}</h1>
+  <p class="muted">活动名称、类别、时间、地点和人数上限均为必填；人数上限决定“已通过”名额。</p>
+  <form method="post" class="form-grid">
+    <label class="field span-2">
+      <span>活动名称</span>
+      <input type="text" name="title" maxlength="100" required value="{{ data.title }}" placeholder="如：校园歌手大赛">
+    </label>
+    <label class="field">
+      <span>活动类别</span>
+      <input type="text" name="category" maxlength="30" required value="{{ data.category }}" placeholder="如：文艺、体育、学术">
+    </label>
+    <label class="field">
+      <span>开始时间</span>
+      <input type="datetime-local" name="start_at" required value="{{ data.start_at }}">
+    </label>
+    <label class="field">
+      <span>活动地点</span>
+      <input type="text" name="location" maxlength="100" required value="{{ data.location }}" placeholder="如：大学生活动中心">
+    </label>
+    <label class="field">
+      <span>人数上限</span>
+      <input type="number" name="capacity" min="1" max="500" required value="{{ data.capacity }}">
+    </label>
+    <label class="field">
+      <span>报名方式</span>
+      <select name="policy_type">
+        {% for value, label in POLICY_LABELS.items() %}
+        <option value="{{ value }}" {% if data.policy_type == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <small class="hint">直接报名：提交即通过；管理员审核：提交后进入待审核。</small>
+    </label>
+    <label class="field span-2">
+      <span>活动介绍</span>
+      <textarea name="description" rows="4" maxlength="500" placeholder="活动内容、参与要求等（可选）">{{ data.description }}</textarea>
+    </label>
+    <div class="form-actions span-2">
+      <button type="submit" class="btn primary">{{ '保存修改' if activity else '创建活动' }}</button>
+      <a class="btn ghost" href="{{ url_for('activities.detail', activity_id=activity.id) if activity else url_for('activities.list_activities') }}">取消</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}站内消息{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>站内消息</h1>
+    <p class="muted">报名与审批结果会在这里通知你。</p>
+  </div>
+  {% if messages %}
+  <form method="post" action="{{ url_for('notifications.mark_all_read') }}">
+    <button type="submit" class="btn">全部标记为已读</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if messages %}
+<div class="message-list">
+  {% for message in messages %}
+  <article class="message-card {% if not message.is_read %}unread{% endif %}">
+    <div class="message-head">
+      <span class="badge {{ 'status-pending' if not message.is_read else 'status-cancelled' }}">{{ '未读' if not message.is_read else '已读' }}</span>
+      <time class="muted">{{ message.created_at|dt }}</time>
+    </div>
+    <p class="message-body">{{ message.content }}</p>
+    <div class="message-foot">
+      {% if message.activity %}
+      <a class="btn tiny ghost" href="{{ url_for('activities.detail', activity_id=message.activity.id) }}">查看活动</a>
+      {% endif %}
+      {% if not message.is_read %}
+      <form class="inline" method="post" action="{{ url_for('notifications.mark_read', message_id=message.id) }}">
+        <button type="submit" class="btn tiny">标记已读</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="panel empty-state">
+  <h2>暂无消息</h2>
+  <p class="muted">报名成功、审核结果等通知会出现在这里。</p>
+</section>
+{% endif %}
+{% endblock %}

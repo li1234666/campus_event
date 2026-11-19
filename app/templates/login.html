@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}登录{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <section class="login-card">
+    <h1>登录校园活动平台</h1>
+    <p class="muted">管理员发布活动并审批报名，学生浏览活动并报名参加。</p>
+    <form method="post" class="form-stack">
+      <label class="field">
+        <span>用户名</span>
+        <input type="text" name="username" required autofocus placeholder="如 s2024001">
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input type="password" name="password" required placeholder="演示密码 123456">
+      </label>
+      <button type="submit" class="btn primary block">登 录</button>
+    </form>
+  </section>
+  <aside class="demo-card">
+    <h2>演示账号</h2>
+    <table class="demo-table">
+      <tr><td>管理员</td><td><code>admin</code></td><td>123456</td></tr>
+      <tr><td>学生·张明</td><td><code>s2024001</code></td><td>123456</td></tr>
+      <tr><td>学生·李雪</td><td><code>s2024002</code></td><td>123456</td></tr>
+      <tr><td>学生·王浩</td><td><code>s2024003</code></td><td>123456</td></tr>
+      <tr><td>学生·陈静</td><td><code>s2024004</code></td><td>123456</td></tr>
+    </table>
+    <p class="hint">演示账号由初始化脚本 <code>scripts/init_db.py</code> 生成，仅用于课程验收。</p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ activity.title }}{% endblock %}
+{% block content %}
+<nav class="breadcrumb"><a href="{{ url_for('activities.list_activities') }}">活动列表</a> / {{ activity.title }}</nav>
+
+<div class="detail-layout">
+  <div class="detail-main">
+    <section class="panel">
+      <div class="detail-head">
+        <div>
+          <div class="tag-row">
+            <span class="chip category">{{ activity.category }}</span>
+            <span class="chip policy {{ activity.policy_type }}">{{ POLICY_LABELS[activity.policy_type] }}</span>
+            {% if not activity.is_open %}<span class="chip state ended">已结束报名</span>{% endif %}
+          </div>
+          <h1>{{ activity.title }}</h1>
+        </div>
+        {% if current_account.is_admin %}
+        <div class="admin-actions">
+          <a class="btn small" href="{{ url_for('activities.edit', activity_id=activity.id) }}">编辑</a>
+          <form method="post" action="{{ url_for('activities.delete', activity_id=activity.id) }}"
+                onsubmit="return confirm('确认下架活动「{{ activity.title }}」？报名记录会保留，但活动将不再展示。');">
+            <button type="submit" class="btn small danger">下架</button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+
+      <dl class="info-grid">
+        <div><dt>活动时间</dt><dd>{{ activity.start_at|dt }}</dd></div>
+        <div><dt>活动地点</dt><dd>{{ activity.location }}</dd></div>
+        <div><dt>人数上限</dt><dd>{{ activity.capacity }} 人</dd></div>
+        <div><dt>报名方式</dt><dd>{{ policy.display_name }}</dd></div>
+      </dl>
+
+      <div class="description">
+        <h2>活动介绍</h2>
+        <p>{{ activity.description or '暂无详细介绍。' }}</p>
+      </div>
+    </section>
+
+    {% if current_account.is_admin %}
+    <section class="panel">
+      <div class="section-head">
+        <h2>报名审批</h2>
+        <span class="muted">批准时会再次校验剩余名额，满员批准将失败。</span>
+      </div>
+      {% if registrations %}
+      <table class="table">
+        <thead>
+          <tr><th>学生</th><th>学号</th><th>状态</th><th>报名时间</th><th class="right">操作</th></tr>
+        </thead>
+        <tbody>
+          {% for registration in registrations %}
+          <tr>
+            <td>{{ registration.student.name }}</td>
+            <td class="muted">{{ registration.student.student_no }}</td>
+            <td><span class="badge status-{{ registration.status }}">{{ STATUS_LABELS[registration.status] }}</span></td>
+            <td class="muted">{{ registration.created_at|dt }}</td>
+            <td class="right">
+              {% if can_approve(registration.status) %}
+              <form class="inline" method="post" action="{{ url_for('registrations.approve', registration_id=registration.id) }}">
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="btn tiny success">批准</button>
+              </form>
+              <form class="inline" method="post" action="{{ url_for('registrations.reject', registration_id=registration.id) }}">
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button type="submit" class="btn tiny danger">拒绝</button>
+              </form>
+              {% else %}
+              <span class="muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">还没有学生报名。</p>
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="detail-side">
+    <section class="panel stats-card">
+      <h2>报名情况</h2>
+      <div class="stat-row"><span>已通过</span><strong>{{ stats.approved }} / {{ activity.capacity }}</strong></div>
+      <div class="progress"><span style="width: {{ (stats.approved / activity.capacity * 100)|round(1) }}%"></span></div>
+      <div class="stat-row"><span>待审核</span><strong>{{ stats.pending }}</strong></div>
+      <div class="stat-row"><span>剩余名额</span><strong class="accent">{{ stats.remaining }}</strong></div>
+    </section>
+
+    {% if current_account.student_id %}
+    <section class="panel action-card">
+      <h2>我的报名</h2>
+      {% if my_registration %}
+        <p class="muted">当前状态</p>
+        <p class="big-status"><span class="badge status-{{ my_registration.status }}">{{ STATUS_LABELS[my_registration.status] }}</span></p>
+        <p class="muted small">提交于 {{ my_registration.created_at|dt }}</p>
+        {% if can_cancel_my %}
+        <form method="post" action="{{ url_for('registrations.cancel', registration_id=my_registration.id) }}"
+              onsubmit="return confirm('确认取消该活动的报名？');">
+          <button type="submit" class="btn danger block">取消报名</button>
+        </form>
+        {% endif %}
+      {% elif activity.is_open and can_register %}
+        <p class="muted">
+          {% if policy.policy_type == 'direct' %}提交后立即占用名额。
+          {% else %}提交后需要管理员审核。{% endif %}
+        </p>
+        <form method="post" action="{{ url_for('registrations.register', activity_id=activity.id) }}">
+          <button type="submit" class="btn primary block">立即报名</button>
+        </form>
+      {% elif not activity.is_open %}
+        <p class="muted">活动报名已结束。</p>
+      {% else %}
+        <p class="muted">当前暂不可报名。</p>
+      {% endif %}
+      <a class="btn ghost block" href="{{ url_for('registrations.mine') }}">查看我的全部报名</a>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

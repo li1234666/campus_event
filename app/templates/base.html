@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}校园活动报名平台{% endblock %} · CampusEvent</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('activities.list_activities') }}">
+    <span class="brand-mark">CE</span>
+    <span class="brand-text">CampusEvent<small>校园活动报名</small></span>
+  </a>
+  <nav class="mainnav">
+    <a href="{{ url_for('activities.list_activities') }}">活动列表</a>
+    {% if current_account and current_account.student_id %}
+      <a href="{{ url_for('registrations.mine') }}">我的报名</a>
+      <a href="{{ url_for('notifications.list_messages') }}">站内消息
+        {% if unread_count %}<span class="dot">{{ unread_count }}</span>{% endif %}
+      </a>
+    {% endif %}
+    {% if current_account and current_account.is_admin %}
+      <a href="{{ url_for('activities.create') }}">发布活动</a>
+    {% endif %}
+  </nav>
+  {% if current_account %}
+  <div class="account-box">
+    <span class="role-tag {{ current_account.role }}">{{ '管理员' if current_account.is_admin else '学生' }}</span>
+    <span class="account-name">{{ current_account.display_name }}</span>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <button type="submit" class="btn-link">退出</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+
+<main class="page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-stack">
+      {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>软件工程 · 实验二 · 基于设计模式的校园活动报名与管理系统</span>
+  <span>CampusEvent · Flask + SQLite</span>
+</footer>
+</body>
+</html>

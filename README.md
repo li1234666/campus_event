@@ -1,0 +1,140 @@
+# CampusEvent · 校园活动报名与管理系统
+
+> 《软件工程》实验二 · 基于设计模式的校园活动报名与管理系统
+>
+> Flask 3 + SQLite + SQLAlchemy 2 + pytest
+
+CampusEvent 是一个校园活动报名系统：管理员发布活动、审批报名，学生浏览活动、报名与取消，报名结果通过站内消息通知。系统以**策略模式**表达可变化的报名规则，以**观察者模式（领域事件 + 事件总线）**解耦报名业务与通知机制，并通过一次真实的需求变更验证设计的可扩展性。
+
+## 功能清单（初始版 baseline-v1）
+
+- **活动管理**：管理员创建、编辑、下架活动，设置名称、类别、时间、地点、人数上限与报名方式。
+- **活动浏览**：学生按名称、类别与报名方式筛选活动，查看详情与名额情况。
+- **直接报名**：名额充足时提交即通过，并写入站内消息。
+- **审核报名**：提交后进入待审核，管理员批准或拒绝；批准时再次检查剩余名额。
+- **报名约束**：活动开始后不可报名/取消；同一活动禁止重复有效报名；已通过名额满后不可再批准。
+- **状态管理**：待审核 / 已通过 / 已拒绝 / 已取消，取消与拒绝记录保留历史。
+- **站内通知**：报名与审核结果写入消息列表，支持未读计数与已读标记。
+- **统计**：按活动查看已通过数、待审核数与剩余名额。
+- **持久化**：SQLite 本地存储，重启服务后数据不变。
+- **软删除**：删除活动仅下架，报名与消息历史保留。
+
+## 设计模式与关键决策
+
+| 关注点 | 方案 | 说明 |
+| --- | --- | --- |
+| 报名规则变化 | 策略模式 | `RegistrationPolicy` 抽象 + `DirectRegistrationPolicy` / `ReviewRegistrationPolicy`，服务只依赖抽象 |
+| 通知与业务解耦 | 观察者模式 | 报名事件发布到 `EventBus`，`NotificationObserver` 负责写站内消息 |
+| 通知失败 | 事务边界 + 失败留痕 | 业务事务先提交，观察者独立提交；失败写入 `event_failure` 表，不吞异常 |
+| 重复通知 | 幂等键 | `Message.dedup_key` 唯一约束保证同一事件只通知一次 |
+| 名额检查位置 | 策略 + 服务分工 | 直接报名的名额是“准入条件”（策略内判断）；审批名额是“审批约束”（服务层统一复查） |
+
+设计细节、UML 类图、时序图与 SOLID 分析见 [docs/设计说明.md](docs/设计说明.md)。
+
+## 技术栈
+
+| 层次 | 技术 | 说明 |
+| --- | --- | --- |
+| Web 框架 | Flask 3.1 | 应用工厂、Blueprint、Jinja2 模板 |
+| ORM | SQLAlchemy 2.0 + Flask-SQLAlchemy 3.1 | 模型与查询 |
+| 数据库 | SQLite 3 | 零配置本地持久化 |
+| 认证 | Flask Session | 演示用固定账号，无注册与复杂权限 |
+| 测试 | pytest 8.4 | 验收测试 C1—C10 + 策略/事件/校验单元测试 |
+| 设计图 | matplotlib | 用例图、类图、时序图脚本化生成 |
+
+## 目录结构
+
+```text
+campus_event/
+├── app/
+│   ├── __init__.py            # 应用工厂、模板过滤器、错误页
+│   ├── config.py              # 数据库路径与密钥配置
+│   ├── extensions.py          # SQLAlchemy 实例、SQLite 外键开关
+│   ├── models.py              # Account / Student / Activity / Registration / Message
+│   ├── security.py            # 登录态与角色装饰器
+│   ├── domain/
+│   │   ├── enums.py           # 报名状态、策略类型等常量
+│   │   ├── policy.py          # 策略模式：报名规则
+│   │   └── events.py          # 领域事件与事件总线
+│   ├── services/
+│   │   ├── activity_service.py
+│   │   ├── registration_service.py
+│   │   ├── statistics.py
+│   │   └── notifications.py   # 观察者：写站内消息
+│   ├── views/                 # 认证 / 活动 / 报名 / 消息蓝图
+│   ├── templates/             # 页面模板
+│   └── static/css/style.css
+├── scripts/init_db.py         # 建表 + 演示数据
+├── tests/                     # pytest 测试
+├── docs/                      # 设计说明、变更分析、测试记录、图表、报告
+├── run.py                     # 启动入口
+├── requirements.txt
+├── AI_DEV_LOG.md
+└── README.md
+```
+
+## 快速开始
+
+要求 Python 3.10+。
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
+python scripts/init_db.py --reset      # 建表并写入演示数据
+python run.py
+```
+
+浏览器访问 <http://127.0.0.1:5000>。
+
+> 默认数据库位于 `data/campus_event.db`，可通过环境变量 `DATABASE_URL` 指定其他 SQLite 路径。
+> 端口被占用时使用 `PORT=5001 python run.py`（Windows PowerShell：`$env:PORT=5001; python run.py`）。
+
+### 演示账号（密码均为 `123456`）
+
+| 角色 | 用户名 | 说明 |
+| --- | --- | --- |
+| 管理员 | `admin` | 发布/编辑/下架活动、审批报名 |
+| 学生 | `s2024001` | 张明 |
+| 学生 | `s2024002` | 李雪 |
+| 学生 | `s2024003` | 王浩 |
+| 学生 | `s2024004` | 陈静 |
+
+## 运行测试
+
+```bash
+pytest
+```
+
+测试覆盖实验指导书 3.5 节的 C1—C10 验收用例，以及策略判定、事件去重与失败留痕、表单校验、权限与页面渲染。测试使用独立临时 SQLite 数据库，不会影响演示数据。
+
+## 验收用例对照（C1—C10）
+
+| 用例 | 场景 | 自动化测试 |
+| --- | --- | --- |
+| C1 | 管理员创建直接报名活动（容量 2） | `tests/test_acceptance.py::test_C1_*` |
+| C2 | 学生报名直接报名活动自动通过并通知 | `tests/test_acceptance.py::test_C2_*` |
+| C3 | 重复报名被拒绝 | `tests/test_acceptance.py::test_C3_*` |
+| C4 | 名额满后再次报名失败 | `tests/test_acceptance.py::test_C4_*` |
+| C5 | 审核型报名进入待审核 | `tests/test_acceptance.py::test_C5_*` |
+| C6 | 管理员批准并生成通知 | `tests/test_acceptance.py::test_C6_*` |
+| C7 | 管理员拒绝并生成通知 | `tests/test_acceptance.py::test_C7_*` |
+| C8 | 批准时名额已满则失败 | `tests/test_acceptance.py::test_C8_*` |
+| C9 | 取消待审核/已通过报名，统计同步 | `tests/test_acceptance.py::test_C9_*` |
+| C10 | 重启后数据保持一致 | `tests/test_acceptance.py::test_C10_*` |
+
+## 版本与交付
+
+- `baseline-v1`：初始需求实现（本版本）。
+- `change-v2`：需求变更 CR-01（候补与递补机制）完成版本，见 [docs/变更影响分析.md](docs/变更影响分析.md)。
+- 实验报告：[docs/实验二_校园活动报名与管理系统_实验报告.docx](docs/实验二_校园活动报名与管理系统_实验报告.docx)。
+
+## 已知限制
+
+- 演示用固定账号与明文密码约定，未实现注册、找回密码与细粒度权限。
+- SQLite 单文件写锁，未针对高并发报名做行级锁或分布式事务；报告中将此列为已知限制。
+- 站内消息为同步写入，未引入消息队列与重试队列（实验二范围外）。

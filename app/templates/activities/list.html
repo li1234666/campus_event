@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}活动列表{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>校园活动</h1>
+    <p class="muted">共 {{ rows|length }} 个活动{% if current_account.is_admin %}，可发布新活动并进入详情审批报名{% endif %}。</p>
+  </div>
+  {% if current_account.is_admin %}
+  <a class="btn primary" href="{{ url_for('activities.create') }}">+ 发布活动</a>
+  {% endif %}
+</div>
+
+<form class="filter-bar panel" method="get" action="{{ url_for('activities.list_activities') }}">
+  <input type="search" name="keyword" value="{{ filters.keyword }}" placeholder="按活动名称搜索">
+  <select name="category">
+    <option value="">全部类别</option>
+    {% for item in categories %}
+    <option value="{{ item }}" {% if filters.category == item %}selected{% endif %}>{{ item }}</option>
+    {% endfor %}
+  </select>
+  <select name="policy">
+    <option value="">全部报名方式</option>
+    {% for value, label in POLICY_LABELS.items() %}
+    <option value="{{ value }}" {% if filters.policy == value %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn">筛选</button>
+  <a class="btn ghost" href="{{ url_for('activities.list_activities') }}">重置</a>
+</form>
+
+{% if rows %}
+<div class="activity-grid">
+  {% for activity, stats in rows %}
+  <article class="activity-card">
+    <div class="card-top">
+      <span class="chip category">{{ activity.category }}</span>
+      <span class="chip policy {{ activity.policy_type }}">{{ POLICY_LABELS[activity.policy_type] }}</span>
+    </div>
+    <h2><a href="{{ url_for('activities.detail', activity_id=activity.id) }}">{{ activity.title }}</a></h2>
+    <ul class="meta-list">
+      <li><span class="meta-label">时间</span>{{ activity.start_at|dt }}</li>
+      <li><span class="meta-label">地点</span>{{ activity.location }}</li>
+    </ul>
+    <div class="capacity-line">
+      <span>已通过 <strong>{{ stats.approved }}</strong> / {{ activity.capacity }}</span>
+      <span class="muted">剩余 {{ stats.remaining }}</span>
+    </div>
+    <div class="progress"><span style="width: {{ (stats.approved / activity.capacity * 100)|round(1) }}%"></span></div>
+    <div class="card-foot">
+      {% if not activity.is_open %}
+        <span class="state ended">已结束报名</span>
+      {% elif stats.remaining == 0 %}
+        <span class="state full">已满员</span>
+      {% else %}
+        <span class="state open">报名中</span>
+      {% endif %}
+      {% if current_account.is_admin and stats.pending %}
+        <span class="state pending">待审核 {{ stats.pending }}</span>
+      {% endif %}
+      <a class="btn small" href="{{ url_for('activities.detail', activity_id=activity.id) }}">查看详情</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="panel empty-state">
+  <h2>没有匹配的活动</h2>
+  <p class="muted">换个筛选条件试试，或等待管理员发布新活动。</p>
+</section>
+{% endif %}
+{% endblock %}
