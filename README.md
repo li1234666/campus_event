@@ -124,7 +124,7 @@ python run.py
 - 将代码拉到服务器（公开仓库无需凭据）：
 
   ```bash
-  git clone https://github.com/<你的用户名>/campus_event.git
+  git clone https://github.com/li1234666/campus_event.git
   cd campus_event
   ```
 
