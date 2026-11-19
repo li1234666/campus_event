@@ -67,7 +67,11 @@ campus_event/
 ├── scripts/init_db.py         # 建表 + 演示数据
 ├── tests/                     # pytest 测试
 ├── docs/                      # 设计说明、图表、测试证据与实验报告
-├── run.py                     # 启动入口
+├── wsgi.py                    # 生产 WSGI 入口（gunicorn）
+├── Dockerfile                 # 容器镜像
+├── docker-compose.yml         # 一键部署（含 SQLite 数据卷）
+├── deploy/                    # Nginx 与 systemd 示例
+├── run.py                     # 本地启动入口
 ├── requirements.txt
 ├── AI_DEV_LOG.md
 └── README.md
@@ -103,6 +107,57 @@ python run.py
 | 学生 | `s2024002` | 李雪 |
 | 学生 | `s2024003` | 王浩 |
 | 学生 | `s2024004` | 陈静 |
+
+## 部署到公网（云服务器）
+
+提交作业要求提供可公网访问的地址。以下两种方式任选其一，均使用 gunicorn 运行、SQLite 持久化，数据文件位于 `data/campus_event.db`。
+
+### 前置准备
+
+- 在云服务器安全组放行端口（示例 `8000`；若用 Nginx 反向代理则放行 `80`）。
+- 生成随机 `SECRET_KEY`：
+
+  ```bash
+  python3 -c "import secrets; print(secrets.token_hex(32))"
+  ```
+
+- 将代码拉到服务器（公开仓库无需凭据）：
+
+  ```bash
+  git clone https://github.com/<你的用户名>/campus_event.git
+  cd campus_event
+  ```
+
+### 方式 A：Docker（推荐）
+
+```bash
+cp .env.example .env
+# 编辑 .env，将 SECRET_KEY 替换为上面生成的随机值
+docker compose up -d --build
+```
+
+浏览器访问 `http://<公网IP>:8000`。数据通过 `./data` 目录挂载持久化；更新代码后重新执行 `docker compose up -d --build` 即可。
+
+### 方式 B：venv + gunicorn（服务器无 Docker 时）
+
+```bash
+sudo apt update && sudo apt install -y python3-venv
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-server.txt
+printf 'SECRET_KEY=%s\n' "$(python3 -c 'import secrets;print(secrets.token_hex(32))')" > .env
+set -a && . ./.env && set +a
+.venv/bin/python scripts/init_db.py
+nohup .venv/bin/gunicorn --workers 2 --threads 4 --bind 0.0.0.0:8000 wsgi:app > app.log 2>&1 &
+```
+
+浏览器访问 `http://<公网IP>:8000`。如需开机自启与 80 端口访问，可安装 `deploy/campus-event.service` 到 systemd，并用 `deploy/nginx.conf` 做反向代理。
+
+### 验证与运维
+
+- 本机自检：`curl -I http://127.0.0.1:8000/login`
+- 公网验证：浏览器打开 `http://<公网IP>:8000/login`，用上面的演示账号登录
+- 数据备份：直接复制 `data/campus_event.db`
+- 安全提示：演示账号密码固定，公网演示环境不要存放真实个人信息；当前未配置 HTTPS，如需 HTTPS 可在 Nginx 上配置证书
 
 ## 运行测试
 
