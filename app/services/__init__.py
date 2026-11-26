@@ -12,6 +12,8 @@ from ..domain.events import (
 )
 from ..extensions import db
 from ..models import EventFailure
+from .email import MockEmailSender
+from .email_observer import EmailNotificationObserver
 from .notifications import notification_observer
 
 logger = logging.getLogger(__name__)
@@ -24,6 +26,12 @@ def create_event_bus() -> EventBus:
     bus.subscribe(RegistrationApproved, notification_observer)
     bus.subscribe(RegistrationRejected, notification_observer)
     bus.subscribe(RegistrationCancelled, notification_observer)
+
+    email_observer = EmailNotificationObserver(MockEmailSender())
+    bus.subscribe(RegistrationSubmitted, email_observer.handle)
+    bus.subscribe(RegistrationApproved, email_observer.handle)
+    bus.subscribe(RegistrationRejected, email_observer.handle)
+
     bus.error_handler = record_event_failure
     return bus
 

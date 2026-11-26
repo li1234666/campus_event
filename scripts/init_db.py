@@ -24,10 +24,10 @@ from app.services.notifications import notification_observer  # noqa: E402
 DEMO_PASSWORD = "123456"
 
 STUDENTS = [
-    ("s2024001", "张明"),
-    ("s2024002", "李雪"),
-    ("s2024003", "王浩"),
-    ("s2024004", "陈静"),
+    ("s2024001", "张明", 2),
+    ("s2024002", "李雪", 3),
+    ("s2024003", "王浩", 4),
+    ("s2024004", "陈静", 1),
 ]
 
 
@@ -95,8 +95,8 @@ def _notify_approved(registration: Registration) -> None:
 
 def seed() -> None:
     students = {}
-    for number, name in STUDENTS:
-        student = Student(student_no=number, name=name)
+    for number, name, grade in STUDENTS:
+        student = Student(student_no=number, name=name, grade=grade)
         db.session.add(student)
         db.session.flush()
         students[number] = student
@@ -140,7 +140,16 @@ def seed() -> None:
         PolicyType.REVIEW,
         "基于大模型的应用开发工作坊，名额有限，需审核。",
     )
-    db.session.add_all([singer, volunteer, contest, workshop])
+    math_model = _activity(
+        "大学生数学建模竞赛",
+        "学术",
+        _at(11, 9),
+        "信息楼 401 机房",
+        30,
+        PolicyType.GRADE_LIMITED,
+        "仅限大二、大三学生报名，提交后直接占用名额。",
+    )
+    db.session.add_all([singer, volunteer, contest, workshop, math_model])
     db.session.commit()
 
     zhang = students["s2024001"]
@@ -192,7 +201,7 @@ def seed() -> None:
           f"报名 {Registration.query.count()} 条，消息 {Message.query.count()} 条")
     print("  演示账号（密码均为 123456）：")
     print("    管理员  admin")
-    for number, _name in STUDENTS:
+    for number, _name, _grade in STUDENTS:
         print(f"    学生    {number}")
 
 

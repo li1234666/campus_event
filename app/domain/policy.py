@@ -74,9 +74,35 @@ class ReviewRegistrationPolicy(RegistrationPolicy):
         return Decision(True, RegistrationStatus.PENDING, "报名申请已提交，等待管理员审核")
 
 
+class GradeLimitedDirectPolicy(DirectRegistrationPolicy):
+    """CR-01：年级限定直接报名。
+
+    仅大二、大三（grade 2/3）可报名；名额、活动状态、重复报名等约束
+    继续复用 DirectRegistrationPolicy 与 RegistrationService 的既有逻辑。
+    """
+
+    policy_type = PolicyType.GRADE_LIMITED
+    display_name = POLICY_LABELS[PolicyType.GRADE_LIMITED]
+    allowed_grades = (2, 3)
+
+    def decide(self, context: RegistrationContext) -> Decision:
+        grade = getattr(context.student, "grade", None)
+        if grade not in self.allowed_grades:
+            return Decision(
+                False,
+                None,
+                "该活动仅限大二、大三学生报名，你当前年级不符合要求",
+            )
+        return super().decide(context)
+
+
 POLICY_REGISTRY = {
     policy.policy_type: policy
-    for policy in (DirectRegistrationPolicy(), ReviewRegistrationPolicy())
+    for policy in (
+        DirectRegistrationPolicy(),
+        ReviewRegistrationPolicy(),
+        GradeLimitedDirectPolicy(),
+    )
 }
 
 

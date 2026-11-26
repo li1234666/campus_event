@@ -6,17 +6,17 @@ from app.extensions import db
 from app.models import Account, Student
 
 DEMO_STUDENTS = [
-    ("s2024001", "张明"),
-    ("s2024002", "李雪"),
-    ("s2024003", "王浩"),
-    ("s2024004", "陈静"),
-    ("s2024005", "赵强"),
+    ("s2024001", "张明", 2),
+    ("s2024002", "李雪", 3),
+    ("s2024003", "王浩", 4),
+    ("s2024004", "陈静", 1),
+    ("s2024005", "赵强", 2),
 ]
 
 
 def _seed_users():
-    for number, name in DEMO_STUDENTS:
-        student = Student(student_no=number, name=name)
+    for number, name, grade in DEMO_STUDENTS:
+        student = Student(student_no=number, name=name, grade=grade)
         db.session.add(student)
         db.session.flush()
         db.session.add(

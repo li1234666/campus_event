@@ -140,6 +140,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #bfdbfe; border-c
 .chip.category { background: #f1f5f9; color: #334155; }
 .chip.policy.direct { background: #ecfdf5; color: #047857; }
 .chip.policy.review { background: #fffbeb; color: #b45309; }
+.chip.policy.grade_limited { background: #eef2ff; color: #3730a3; }
 .meta-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; color: #334155; }
 .meta-label { display: inline-block; width: 38px; color: var(--muted); }
 .capacity-line { display: flex; justify-content: space-between; font-size: 13px; color: #334155; }

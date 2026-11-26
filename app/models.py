@@ -15,6 +15,7 @@ class Student(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     student_no = db.Column(db.String(32), unique=True, nullable=False)
     name = db.Column(db.String(50), nullable=False)
+    grade = db.Column(db.Integer, nullable=False, default=1)
 
     registrations = db.relationship("Registration", back_populates="student")
 
@@ -109,4 +110,19 @@ class EventFailure(db.Model):
     event_name = db.Column(db.String(60), nullable=False)
     registration_id = db.Column(db.Integer, nullable=True)
     error = db.Column(db.String(500), nullable=False)
+    created_at = db.Column(db.DateTime, default=now, nullable=False)
+
+
+class EmailLog(db.Model):
+    """CR-02：模拟邮件发送记录（不接真实邮件服务器）。"""
+
+    __tablename__ = "email_log"
+
+    id = db.Column(db.Integer, primary_key=True)
+    recipient = db.Column(db.String(120), nullable=False)
+    subject = db.Column(db.String(200), nullable=False)
+    content = db.Column(db.String(1000), nullable=False)
+    status = db.Column(db.String(16), nullable=False)  # sent / failed
+    error = db.Column(db.String(500), default="")
+    dedup_key = db.Column(db.String(120), unique=True, nullable=True)
     created_at = db.Column(db.DateTime, default=now, nullable=False)

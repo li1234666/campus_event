@@ -107,6 +107,7 @@
       {% elif activity.is_open and can_register %}
         <p class="muted">
           {% if policy.policy_type == 'direct' %}提交后立即占用名额。
+          {% elif policy.policy_type == 'grade_limited' %}仅限大二、大三学生报名；提交后立即占用名额。
           {% else %}提交后需要管理员审核。{% endif %}
         </p>
         <form method="post" action="{{ url_for('registrations.register', activity_id=activity.id) }}">

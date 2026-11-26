@@ -33,6 +33,7 @@ def create_app(config: dict | None = None) -> Flask:
     app.extensions["event_bus"] = create_event_bus()
 
     from .views.activities import bp as activities_bp
+    from .views.admin import bp as admin_bp
     from .views.auth import bp as auth_bp
     from .views.notifications import bp as notifications_bp
     from .views.registrations import bp as registrations_bp
@@ -41,6 +42,7 @@ def create_app(config: dict | None = None) -> Flask:
     app.register_blueprint(activities_bp)
     app.register_blueprint(registrations_bp)
     app.register_blueprint(notifications_bp)
+    app.register_blueprint(admin_bp)
 
     @app.template_filter("dt")
     def _format_datetime(value):

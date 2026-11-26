@@ -17,3 +17,5 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     # 站内通知、审核等业务动作统一使用本地时间（演示环境为单时区）
     BUSINESS_TIMEZONE = "Asia/Shanghai"
+    # CR-02：教学环境模拟邮件发送；置为 True 可测试发送失败路径
+    EMAIL_SIMULATE_FAILURE = os.environ.get("EMAIL_SIMULATE_FAILURE", "0") == "1"

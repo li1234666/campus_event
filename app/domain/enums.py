@@ -14,11 +14,13 @@ class PolicyType:
 
     DIRECT = "direct"
     REVIEW = "review"
+    GRADE_LIMITED = "grade_limited"
 
 
 POLICY_LABELS = {
     PolicyType.DIRECT: "直接报名",
     PolicyType.REVIEW: "管理员审核",
+    PolicyType.GRADE_LIMITED: "年级限定直接报名",
 }
 
 

@@ -22,6 +22,7 @@
     {% endif %}
     {% if current_account and current_account.is_admin %}
       <a href="{{ url_for('activities.create') }}">发布活动</a>
+      <a href="{{ url_for('admin.emails') }}">邮件记录</a>
     {% endif %}
   </nav>
   {% if current_account %}

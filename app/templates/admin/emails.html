@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}模拟邮件记录{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>模拟邮件记录</h1>
+    <p class="muted">CR-02 使用 MockEmailSender 模拟发送，记录收件人、主题、内容、状态与时间。</p>
+  </div>
+</div>
+
+{% if logs %}
+<section class="panel">
+  <table class="table">
+    <thead>
+      <tr><th>收件人</th><th>主题</th><th>状态</th><th>时间</th><th>错误</th></tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td class="muted">{{ log.recipient }}</td>
+        <td>{{ log.subject }}</td>
+        <td>
+          <span class="badge {{ 'status-approved' if log.status == 'sent' else 'status-rejected' }}">
+            {{ '已发送' if log.status == 'sent' else '失败' }}
+          </span>
+        </td>
+        <td class="muted">{{ log.created_at|dt }}</td>
+        <td class="muted small">{{ log.error or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<section class="panel empty-state">
+  <h2>还没有邮件记录</h2>
+  <p class="muted">学生报名通过、管理员批准或拒绝后，这里会出现模拟邮件记录。</p>
+</section>
+{% endif %}
+{% endblock %}
