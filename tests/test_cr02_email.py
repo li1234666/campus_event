@@ -1,4 +1,4 @@
-"""CR-02 验收测试：模拟邮件通知。"""
+﻿"""CR-02 验收测试：模拟邮件通知。"""
 from app.domain.events import RegistrationApproved
 from app.extensions import db
 from app.models import EmailLog, Message, Registration
@@ -95,7 +95,7 @@ def test_CR2_04_duplicate_event_sends_only_one_email(client, app):
         assert count == 1
 
 
-def test_CR2_05_admin_can_view_email_logs(client, app):
+def test_CR2_admin_email_page_permissions(client, app):
     activity_id = _direct_activity(app)
     _register(client, activity_id)
 
@@ -108,3 +108,4 @@ def test_CR2_05_admin_can_view_email_logs(client, app):
 
     login(client, "s2024001")
     assert client.get("/admin/emails").status_code == 403
+

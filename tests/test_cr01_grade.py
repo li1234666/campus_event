@@ -1,4 +1,4 @@
-"""CR-01 验收测试：年级限定报名。"""
+﻿"""CR-01 验收测试：年级限定报名。"""
 from app.extensions import db
 from app.models import Registration
 
@@ -102,7 +102,7 @@ def test_CR1_admin_can_create_grade_limited_activity(client, app):
         assert activity.policy_type == "grade_limited"
 
 
-def test_CR1_direct_and_review_behavior_unchanged(client, app):
+def test_CR1_05_direct_and_review_regression(client, app):
     direct_id = create_activity(app, title="直接报名不变", capacity=5)
     review_id = create_activity(
         app, title="审核报名不变", capacity=5, policy_type="review"
@@ -115,3 +115,4 @@ def test_CR1_direct_and_review_behavior_unchanged(client, app):
     response = _register(client, review_id, "s2024004")
     assert "等待管理员审核" in response.get_data(as_text=True)
     assert registration_of(app, review_id, "s2024004").status == "pending"
+

@@ -21,6 +21,8 @@ BLUE = "#1d4ed8"
 TEAL = "#0f766e"
 PURPLE = "#7c3aed"
 AMBER = "#b45309"
+RED = "#be123c"
+GREY = "#64748b"
 
 
 def canvas(width_in, height_in):
@@ -220,11 +222,78 @@ def build_sequence():
     plt.close(fig)
 
 
+def build_delta_v2():
+    fig, ax = canvas(9.2, 5.4)
+    ax.text(20, 51, "CR-01：年级限定报名", fontsize=9.5, fontweight="bold", color=INK, ha="center")
+    ax.text(70, 51, "CR-02：模拟邮件通知", fontsize=9.5, fontweight="bold", color=INK, ha="center")
+
+    student = box(ax, 16, 44, 22, "Student", color=BLUE)
+    grade = box(ax, 16, 30, 30, "GradeLimitedDirectPolicy", stereotype="«新增»", color=RED)
+    direct = box(ax, 16, 12, 28, "DirectRegistrationPolicy", color=GREY)
+    arrow(ax, (16, student["bottom"]), (16, grade["top"]), label="grade", fs=7.6, dashed=True)
+    arrow(ax, (16, grade["bottom"]), (16, direct["top"]), label="继承并复用名额", fs=7.2, lx=24, ly=21, hollow=True)
+
+    bus = box(ax, 67, 44, 18, "EventBus", color=TEAL)
+    observer = box(ax, 67, 30, 28, "EmailNotificationObserver", stereotype="«新增»", color=RED)
+    sender = box(ax, 45, 12, 22, "MockEmailSender", stereotype="«新增»", color=RED)
+    log = box(ax, 77, 12, 18, "EmailLog", stereotype="«新增表»", color=RED)
+
+    arrow(ax, (67, bus["bottom"]), (67, observer["top"]), label="notify", fs=7.6, dashed=True)
+    arrow(ax, (observer["left"] + 6, observer["bottom"]), (sender["right"], sender["top"]), label="send()", fs=7.2, lx=55, ly=20)
+    arrow(ax, (sender["right"], 12), (log["left"], 12), label="write", fs=7.2, lx=63, ly=14)
+    ax.text(70, 3.2, "dedup_key 去重；失败写 failed 日志，不回滚报名", fontsize=7.4, color=MUTED, ha="center")
+    fig.savefig(OUT / "report_class_delta_v2.png", dpi=220)
+    plt.close(fig)
+
+
+def build_seq_email():
+    width, height = 9.2, 5.8
+    fig, ax = canvas(width, height)
+    participants = ["业务服务", "EventBus", "站内通知", "邮件通知", "MockEmailSender", "EmailLog"]
+    n = len(participants)
+    left, right = 8, width * 10 - 8
+    xs = [left + (right - left) * i / (n - 1) for i in range(n)]
+    spacing = (right - left) / (n - 1)
+    box_w = spacing - 1.2
+    top = height * 10 - 4
+    for label, x in zip(participants, xs):
+        ax.add_patch(FancyBboxPatch((x - box_w / 2, top - 6), box_w, 6,
+                                    boxstyle="round,pad=0,rounding_size=0.6",
+                                    facecolor="#f8fafc", edgecolor=MUTED, lw=1.1, zorder=2))
+        ax.text(x, top - 3, label, fontsize=7.6, ha="center", va="center", color=INK, zorder=3)
+        ax.plot([x, x], [top - 6, 2], color="#94a3b8", lw=0.9, linestyle=(0, (3, 3)), zorder=1)
+
+    steps = [
+        ("业务服务", "EventBus", "publish(Approved)"),
+        ("EventBus", "站内通知", "handle() → 写 Message"),
+        ("EventBus", "邮件通知", "handle()"),
+        ("邮件通知", "EmailLog", "按 dedup_key 查重"),
+        ("邮件通知", "MockEmailSender", "send(recipient, subject, content)"),
+        ("MockEmailSender", "EmailLog", "写入 sent / failed"),
+        ("EventBus", "邮件通知", "失败时仅记录，不回滚报名", "return"),
+    ]
+    x_index = {label: x for label, x in zip(participants, xs)}
+    y = top - 6 - 5
+    for step in steps:
+        source, target, label = step[0], step[1], step[2]
+        dashed = len(step) > 3
+        x1, x2 = x_index[source], x_index[target]
+        arrow(ax, (x1, y), (x2, y), color="#334155" if not dashed else "#64748b",
+              dashed=dashed, head="->")
+        ax.text((x1 + x2) / 2, y + 1.0, label, fontsize=7.2, ha="center", va="bottom",
+                color=INK, backgroundcolor="white", zorder=6)
+        y -= 4.8
+    fig.savefig(OUT / "report_seq_email.png", dpi=220)
+    plt.close(fig)
+
+
 def main():
     build_domain()
     build_patterns()
     build_use_case()
     build_sequence()
+    build_delta_v2()
+    build_seq_email()
     print("report diagrams written to", OUT)
 
 
